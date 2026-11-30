@@ -1045,7 +1045,7 @@ If you want to see the different cookies in the HTML report, you can specify `sh
 
 ---
 
-### `hover-selector`
+### `hover-selector` (Experimental feature)
 
  You can specify a CSS selector of an element to hover over with the pointer before the screenshots of a page are
  taken. This is useful for comparing the `:hover` state of navigation menus, buttons, cards or other interactive
@@ -1088,7 +1088,7 @@ If you want to see the different cookies in the HTML report, you can specify `sh
 
 ---
 
-### `wait-after-hover`
+### `wait-after-hover` (Experimental feature)
 
  Time to wait in seconds (0 to 20) after hovering over the `hover-selector` element before the screenshots are taken. This
  gives CSS transitions or hover animations time to finish. There's no wait if the hover failed.
