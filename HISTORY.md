@@ -1,10 +1,16 @@
 # JLineup Release History
 
-## Release 6.4.1-SNAPSHOT
+## Release 6.5.0 - 2026-11-30
 * Experimental feature: New options `hover-selector` and `wait-after-hover` (default: off) move the pointer over
                         the first element matching a CSS selector before the screenshots of a page are taken, so
                         `:hover` states can be compared. The pointer is moved back to 0,0 afterwards.
                         `fail-if-selectors-not-found` also applies to the hover.
+* Bugfix: The HTML report template works with Thymeleaf 3.1.7 and OGNL 3.4 (Spring Boot 4.2.0) again. The parameters
+          of the difference image clicks are passed as `data-click-*` attributes.
+* Bugfix: The native binaries work with Selenium 4.54, which creates bean getters with `LambdaMetafactory` at runtime.
+* Update: Dependency updates (Spring Boot 4.2.0, Selenium 4.54.0, edison-core 4.2.0, GraalVM SDK 25.6.5.1, AWS
+          dependencies, Gradle 9.9.2, Chrome 158.0.8127.88 in Lambda, Amazon Linux 2023.12.20261127). The unused
+          janino dependency was removed and the fedora image of the WebKit Dockerfile is pinned.
 
 ## Release 6.4.0 - 2026-11-06
 * Feature: The comparison of screenshots uses multiple threads now. The number can be set with the new job

@@ -1086,6 +1086,8 @@ If you want to see the different cookies in the HTML report, you can specify `sh
    `"hover-selector": ".main-nav > li:first-child"`
    </details>
 
+ Since: 6.5.0
+
 ---
 
 ### `wait-after-hover` (Experimental feature)
@@ -1106,6 +1108,8 @@ If you want to see the different cookies in the HTML report, you can specify `sh
 
    `"wait-after-hover": 0.25`
    </details>
+
+ Since: 6.5.0
 
 ---
 
