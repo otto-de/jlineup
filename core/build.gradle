@@ -27,7 +27,7 @@ dependencies {
     implementation 'org.thymeleaf:thymeleaf'
     implementation "org.graalvm.sdk:graal-sdk:${graalvmVersion}"
     // Only for the substitutions in de.otto.jlineup.nativeimage, native-image provides it at build time
-    compileOnly "org.graalvm.nativeimage:svm:25.0.2"
+    compileOnly "org.graalvm.nativeimage:svm:25.0.5.1"
     implementation "org.reflections:reflections:0.10.2"
 
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
