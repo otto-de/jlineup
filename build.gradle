@@ -5,7 +5,7 @@ buildscript {
         nettyVersion = '4.2.18.Final'
         graalvmVersion = '25.6.5.1'
         picoCliVersion = '4.7.7'
-        awsSdkVersion = '2.59.7'
+        awsSdkVersion = '2.59.11'
         awsCdkVersion = '2.278.0'
         // Must be kept in lockstep with awsCdkVersion - aws-cdk-lib is built against it.
         constructsVersion = '10.8.1'
