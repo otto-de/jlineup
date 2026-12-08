@@ -179,7 +179,9 @@ public class BrowserUtils {
             }
 
             LOG.debug("Creating chrome with options: {}", options);
-            driver = new ChromeDriver(options);
+            ChromeDriver chromeDriver = new ChromeDriver(options);
+            disableImageTypes(chromeDriver, GlobalOptions.getOption(GlobalOption.JLINEUP_CHROME_DISABLED_IMAGE_TYPES));
+            driver = chromeDriver;
         } else if (effectiveBrowserType.isChromium()) {
             driver = new ChromeDriver();
         } else if (effectiveBrowserType.isSafari()) {
@@ -199,6 +201,22 @@ public class BrowserUtils {
 
         driver.manage().timeouts().pageLoadTimeout(Duration.of(jobConfig.pageLoadTimeout, SECONDS));
         return driver;
+    }
+
+    /**
+     * Removes image formats (avif, webp, jxl) from Chrome's Accept header, so that servers doing content negotiation
+     * (i.e. Amplience with fmt=auto) fall back to jpeg/png. Configured via JLINEUP_CHROME_DISABLED_IMAGE_TYPES.
+     */
+    static void disableImageTypes(ChromeDriver driver, String configured) {
+        if (configured == null || configured.isBlank()) {
+            return;
+        }
+        List<String> imageTypes = Arrays.stream(configured.split(","))
+                .map(String::trim)
+                .filter(type -> !type.isEmpty())
+                .collect(Collectors.toList());
+        LOG.debug("Disabling image types in Chrome: {}", imageTypes);
+        driver.executeCdpCommand("Emulation.setDisabledImageTypes", Map.of("imageTypes", imageTypes));
     }
 
     private static Map<String, Object> getMobileEmulationPropertiesForChrome(DeviceConfig device) {
