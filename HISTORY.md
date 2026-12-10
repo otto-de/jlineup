@@ -1,5 +1,10 @@
 # JLineup Release History
 
+## Release 6.5.1-SNAPSHOT - 2026-12-10
+* Bugfix: The `hover-selector` feature didn't work in real headless chrome
+  environments, escpecially in the lambda docker image. A fix was applied
+  that applies a command line parameter to the chrome process to enable mouse events in headless mode.
+
 ## Release 6.5.0 - 2026-11-30
 * Experimental feature: New options `hover-selector` and `wait-after-hover` (default: off) move the pointer over
                         the first element matching a CSS selector before the screenshots of a page are taken, so
