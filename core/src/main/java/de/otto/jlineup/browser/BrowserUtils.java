@@ -125,9 +125,13 @@ public class BrowserUtils {
             //If there are multiple chrome drivers started with the same user profile dir, chrome will crash,
             //so the JLineupRunnerFactory adds a {random-folder} string to the profile-dir name which is replaced
             //with a UUID here to don't have two drivers running in the same user profile directory.
-            options.addArguments(runStepConfig.getChromeParameters().stream()
+            List<String> chromeParameters = runStepConfig.getChromeParameters().stream()
                     .map(param -> param.replace(RANDOM_FOLDER_PLACEHOLDER, UUID.randomUUID().toString()))
-                    .collect(Collectors.toList()));
+                    .collect(Collectors.toList());
+            if (effectiveBrowserType.isHeadless()) {
+                chromeParameters = withHoverEmulation(chromeParameters);
+            }
+            options.addArguments(chromeParameters);
 
             //These options my help to convince Chrome to render deterministically
             //This is important for the pixel-perfect comparison of before and after steps
@@ -217,6 +221,33 @@ public class BrowserUtils {
                 .collect(Collectors.toList());
         LOG.debug("Disabling image types in Chrome: {}", imageTypes);
         driver.executeCdpCommand("Emulation.setDisabledImageTypes", Map.of("imageTypes", imageTypes));
+    }
+
+    static final String BLINK_SETTINGS_PREFIX = "--blink-settings=";
+    // Headless Chrome on Linux without an input device (i.e. Lambda, Docker, CI) reports (hover: none) and
+    // (pointer: none), so styles inside '@media (hover: hover)' never apply when hovering. This emulates a mouse.
+    // See https://github.com/microsoft/playwright/pull/3922
+    static final String HOVER_EMULATION_BLINK_SETTINGS = "primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4";
+
+    /**
+     * Adds the hover emulation blink settings to the chrome parameters. Chrome only uses the last '--blink-settings'
+     * switch, so the settings are merged into a user-supplied one, where the user's settings take precedence.
+     */
+    static List<String> withHoverEmulation(List<String> chromeParameters) {
+        List<String> result = new ArrayList<>();
+        boolean merged = false;
+        for (String param : chromeParameters) {
+            if (param.startsWith(BLINK_SETTINGS_PREFIX)) {
+                result.add(BLINK_SETTINGS_PREFIX + HOVER_EMULATION_BLINK_SETTINGS + "," + param.substring(BLINK_SETTINGS_PREFIX.length()));
+                merged = true;
+            } else {
+                result.add(param);
+            }
+        }
+        if (!merged) {
+            result.add(BLINK_SETTINGS_PREFIX + HOVER_EMULATION_BLINK_SETTINGS);
+        }
+        return result;
     }
 
     private static Map<String, Object> getMobileEmulationPropertiesForChrome(DeviceConfig device) {

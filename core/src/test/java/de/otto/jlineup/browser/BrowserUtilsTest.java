@@ -38,6 +38,22 @@ import static org.mockito.Mockito.verify;
 public class BrowserUtilsTest {
 
     @Test
+    void shouldAddHoverEmulationBlinkSettings() {
+        List<String> result = BrowserUtils.withHoverEmulation(List.of("--disable-dev-shm-usage"));
+
+        assertThat(result, is(List.of("--disable-dev-shm-usage",
+                "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4")));
+    }
+
+    @Test
+    void shouldMergeHoverEmulationIntoUserBlinkSettingsSoUserSettingsWin() {
+        List<String> result = BrowserUtils.withHoverEmulation(List.of("--blink-settings=primaryHoverType=1,imagesEnabled=false"));
+
+        assertThat(result, is(List.of(
+                "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4,primaryHoverType=1,imagesEnabled=false")));
+    }
+
+    @Test
     void shouldReplaceEnvMappingsCorrectly() {
 
         Map<String, String> envMapping = ImmutableMap.of("originalOne", "replacementOne", "originalTwo", "replacementTwo");
