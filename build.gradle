@@ -39,7 +39,7 @@ plugins {
 //\
 ///\
 ////\
-def jlineup_version = "6.5.1-SNAPSHOT"
+def jlineup_version = "6.5.1"
 /////
 ////
 ///
