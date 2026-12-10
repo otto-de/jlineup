@@ -52,11 +52,13 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -531,6 +533,69 @@ class LambdaAcceptanceTest {
                     "Screenshot height (" + img.getHeight() + ") should be >= " + expectedMinHeight
                     + " (viewport " + viewportHeight + " * pixelRatio " + pixelRatio + ")");
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Hover
+    // -------------------------------------------------------------------------
+
+    /**
+     * Hovers a box whose hover style is inside {@code @media (hover: hover)}, like on real sites. Headless Chrome on
+     * Linux without an input device reports {@code (hover: none)}, so this only turns red with the hover emulation
+     * in {@link BrowserUtils}. The page is a data URL, because the Lambda can't reach local files.
+     */
+    @Test
+    void shouldApplyHoverStylesInsideHoverMediaQueryInChromeLambda() throws Exception {
+        String page = "<!DOCTYPE html><html><head><style>"
+                + "body { margin: 0; background: rgb(255,255,255); }"
+                + ".box { position: absolute; left: 200px; top: 200px; width: 200px; height: 100px; background: rgb(0,0,255); }"
+                + "@media (hover: hover) { .box:hover { background: rgb(255,0,0); } }"
+                + "</style></head><body><div class=\"box\"></div></body></html>";
+        String dataUrl = "data:text/html;base64," + Base64.getEncoder().encodeToString(page.getBytes(StandardCharsets.UTF_8));
+
+        JobConfig jobConfig = JobConfig.jobConfigBuilder()
+                .withUrls(Map.of(
+                        dataUrl,
+                        UrlConfig.urlConfigBuilder()
+                                .withStringPaths(List.of(""))
+                                .withDevices(List.of(
+                                        DeviceConfig.deviceConfigBuilder()
+                                                .withWidth(800).withHeight(600).build()))
+                                .withHoverSelector(".box")
+                                .withWaitAfterHover(0.5f)
+                                .withFailIfSelectorsNotFound(true)
+                                .build()))
+                .withBrowser(Browser.Type.CHROME_HEADLESS)
+                .withGlobalTimeout(120)
+                .build().insertDefaults();
+
+        RunStepConfig beforeCfg = RunStepConfig.runStepConfigBuilder().withStep(RunStep.before).build();
+        List<ScreenshotContext> contexts =
+                BrowserUtils.buildScreenshotContextListFromConfigAndState(beforeCfg, jobConfig);
+
+        String runId = UUID.randomUUID().toString();
+
+        try (LambdaClient lambdaClient = LambdaClient.builder()
+                .region(Region.of(awsRegion))
+                .httpClientBuilder(ApacheHttpClient.builder()
+                        .socketTimeout(Duration.ofSeconds(330))
+                        .connectionTimeout(Duration.ofSeconds(30)))
+                .build()) {
+
+            for (ScreenshotContext ctx : contexts) {
+                String response = invokeLambda(lambdaClient, functionName, jobConfig, ctx, RunStep.before, runId);
+                assertTrue(response.startsWith("OK"), "Lambda failed: " + response);
+            }
+        }
+
+        List<BufferedImage> screenshots = downloadScreenshotsFromS3(runId);
+        assertEquals(1, screenshots.size(), "Expected exactly one screenshot for run " + runId);
+
+        BufferedImage screenshot = screenshots.get(0);
+        int boxCenterRgb = screenshot.getRGB(300, 250) & 0xFFFFFF;
+        LOG.info("Color at box center after hover: #{}", String.format("%06x", boxCenterRgb));
+        assertEquals(0xFF0000, boxCenterRgb,
+                String.format("Box should be red (hovered) but is #%06x – '@media (hover: hover)' didn't match in headless Chrome", boxCenterRgb));
     }
 
     // -------------------------------------------------------------------------

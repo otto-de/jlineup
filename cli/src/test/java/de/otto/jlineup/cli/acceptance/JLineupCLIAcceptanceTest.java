@@ -275,7 +275,8 @@ class JLineupCLIAcceptanceTest {
      * hover-selector: the box turns red on hover (with a transition that 'wait-after-hover' waits for). The 'after'
      * pages are static copies of the expected screenshots, so the comparison only passes if the hover was applied in
      * the 'before' step. The second page has a hoverable box that is scrolled under the old pointer position, it must
-     * not be hovered in the 'before' step.
+     * not be hovered in the 'before' step. The hover styles are inside '@media (hover: hover)' like on real sites,
+     * which headless Chrome on Linux only matches with the hover emulation (see BrowserUtils.withHoverEmulation).
      */
 
     private static final String HOVER_CONFIG = "src/test/resources/acceptance/acceptance_chrome_hover.lineup.json";
