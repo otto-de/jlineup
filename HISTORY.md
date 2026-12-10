@@ -1,5 +1,7 @@
 # JLineup Release History
 
+## Release 6.5.2-SNAPSHOT
+
 ## Release 6.5.1 - 2026-12-10
 * Bugfix: The `hover-selector` feature didn't work in real headless chrome
   environments, escpecially in the lambda docker image. A fix was applied
