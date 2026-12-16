@@ -1,7 +1,7 @@
 buildscript {
     ext {
         springBootVersion = '4.2.0'
-        seleniumVersion = '4.54.0'
+        seleniumVersion = '4.55.0'
         nettyVersion = '4.2.18.Final'
         graalvmVersion = '25.6.5.1'
         picoCliVersion = '4.7.7'
