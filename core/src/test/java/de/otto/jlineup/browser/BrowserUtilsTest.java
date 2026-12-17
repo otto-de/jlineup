@@ -29,6 +29,11 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 public class BrowserUtilsTest {
 
@@ -229,6 +234,35 @@ public class BrowserUtilsTest {
                 .withDevices(ImmutableList.of(deviceConfig(1200, 800)))
                 .withMaxScrollHeight(100000)
                 .build();
+    }
+
+    @Test
+    void shouldDisableConfiguredImageTypesViaCdp() {
+        ChromeDriver chromeDriver = mock(ChromeDriver.class);
+
+        BrowserUtils.disableImageTypes(chromeDriver, "avif,webp,jxl");
+
+        verify(chromeDriver).executeCdpCommand("Emulation.setDisabledImageTypes", Map.of("imageTypes", List.of("avif", "webp", "jxl")));
+    }
+
+    @Test
+    void shouldTrimAndIgnoreEmptyImageTypes() {
+        ChromeDriver chromeDriver = mock(ChromeDriver.class);
+
+        BrowserUtils.disableImageTypes(chromeDriver, " avif , ,webp,");
+
+        verify(chromeDriver).executeCdpCommand("Emulation.setDisabledImageTypes", Map.of("imageTypes", List.of("avif", "webp")));
+    }
+
+    @Test
+    void shouldNotCallCdpWhenNoImageTypesAreConfigured() {
+        ChromeDriver chromeDriver = mock(ChromeDriver.class);
+
+        BrowserUtils.disableImageTypes(chromeDriver, null);
+        BrowserUtils.disableImageTypes(chromeDriver, "");
+        BrowserUtils.disableImageTypes(chromeDriver, "   ");
+
+        verify(chromeDriver, never()).executeCdpCommand(anyString(), anyMap());
     }
 
     private void assertSetDriverType(JobConfig jobConfig, Class<? extends WebDriver> driverClass) {

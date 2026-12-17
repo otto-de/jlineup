@@ -44,6 +44,7 @@ public class GlobalOptions {
         loadOption(appProps, "JLINEUP_CROP_LAST_SCREENSHOT", "jlineup.crop-last-screenshot", DEFAULT_CROP_LAST_SCREENSHOT, JLINEUP_CROP_LAST_SCREENSHOT);
 
         loadOption(appProps, "JLINEUP_CHROME_VERSION", "jlineup.chrome-version", null, JLINEUP_CHROME_VERSION);
+        loadOption(appProps, "JLINEUP_CHROME_DISABLED_IMAGE_TYPES", "jlineup.chrome-disabled-image-types", null, JLINEUP_CHROME_DISABLED_IMAGE_TYPES);
         loadOption(appProps, "JLINEUP_FIREFOX_VERSION", "jlineup.firefox-version", null, JLINEUP_FIREFOX_VERSION);
     }
 

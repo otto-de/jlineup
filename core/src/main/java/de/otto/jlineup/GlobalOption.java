@@ -15,6 +15,7 @@ public enum GlobalOption {
     JLINEUP_CROP_LAST_SCREENSHOT,
 
     JLINEUP_CHROME_VERSION,
+    JLINEUP_CHROME_DISABLED_IMAGE_TYPES,
     JLINEUP_FIREFOX_VERSION;
 
     public String kebabCaseName() {
